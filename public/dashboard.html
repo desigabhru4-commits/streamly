@@ -15,6 +15,7 @@ th{color:#aaa}
 #gate{max-width:360px;margin:60px auto;text-align:center}
 .tw{overflow-x:auto}
 #err{color:#f66;margin-top:8px;font-size:13px}
+.ge{color:#f88}
 </style>
 </head>
 <body>
@@ -29,7 +30,7 @@ th{color:#aaa}
   <p id="summary"></p>
   <div class="tw">
   <table>
-    <tr><th>Time</th><th>IP</th><th>Country</th><th>Region</th><th>City</th><th>ISP</th><th>Device</th><th>Page</th><th>Referrer</th></tr>
+    <tr><th>Time</th><th>IP</th><th>Country</th><th>Region</th><th>City</th><th>ISP</th><th>Device</th><th>Page</th><th>Lookup error</th></tr>
     <tbody id="rows"></tbody>
   </table>
   </div>
@@ -46,7 +47,7 @@ async function load(){
   document.getElementById('rows').innerHTML = visits.map(v => `<tr>
     <td>${new Date(v.t).toLocaleString()}</td>
     <td>${v.ip}</td><td>${v.country}</td><td>${v.region}</td><td>${v.city}</td>
-    <td>${v.isp}</td><td>${v.device}</td><td>${v.page}</td><td>${v.ref}</td>
+    <td>${v.isp}</td><td>${v.device}</td><td>${v.page}</td><td class="ge">${v.geoError || ''}</td>
   </tr>`).join('');
 }
 document.getElementById('pw').addEventListener('keydown', e => { if(e.key==='Enter') load(); });
