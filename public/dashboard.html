@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor Dashboard</title>
+<style>
+body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#0f0f0f;color:#f1f1f1;padding:16px}
+h2{margin:0 0 14px}
+input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #444;background:#1b1b1b;color:#fff;margin-right:6px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#e11d48;color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:12.5px}
+th,td{padding:7px 10px;border-bottom:1px solid #303030;text-align:left;white-space:nowrap}
+th{color:#aaa}
+#gate{max-width:360px;margin:60px auto;text-align:center}
+.tw{overflow-x:auto}
+#err{color:#f66;margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="gate">
+  <h2>Dashboard login</h2>
+  <input id="pw" type="password" placeholder="Password">
+  <button onclick="load()">Enter</button>
+  <div id="err"></div>
+</div>
+<div id="data" style="display:none">
+  <h2>Visitor analytics</h2>
+  <p id="summary"></p>
+  <div class="tw">
+  <table>
+    <tr><th>Time</th><th>IP</th><th>Country</th><th>Region</th><th>City</th><th>ISP</th><th>Device</th><th>Page</th><th>Referrer</th></tr>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+</div>
+<script>
+async function load(){
+  const pw = document.getElementById('pw').value;
+  const res = await fetch('/api/visits?password=' + encodeURIComponent(pw));
+  if (res.status === 401) { document.getElementById('err').textContent = 'Wrong password.'; return; }
+  const visits = await res.json();
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('data').style.display = 'block';
+  document.getElementById('summary').textContent = visits.length + ' total visits recorded.';
+  document.getElementById('rows').innerHTML = visits.map(v => `<tr>
+    <td>${new Date(v.t).toLocaleString()}</td>
+    <td>${v.ip}</td><td>${v.country}</td><td>${v.region}</td><td>${v.city}</td>
+    <td>${v.isp}</td><td>${v.device}</td><td>${v.page}</td><td>${v.ref}</td>
+  </tr>`).join('');
+}
+document.getElementById('pw').addEventListener('keydown', e => { if(e.key==='Enter') load(); });
+</script>
+</body>
+</html>
