@@ -49,7 +49,7 @@ app.get('/api/track', async (req, res) => {
           isp: d.org || 'Unknown'
         };
       }
-    } catch (e) { /* lookup failed, keep Unknown values */ }
+    } catch (e) { console.error('GEO LOOKUP FAILED:', e.message); }
   }
 
   const visit = {
